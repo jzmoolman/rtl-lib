@@ -8,11 +8,12 @@ innovus.log*
 innovus.cmd*
 innovus_temp_*/
 
-# Generated results
-reports/
-netlist/
-innovus/
-timingReports/
+netlist/*
+!netlist/.gitkeep
+reports/*
+!reports/.gitkeep
+innovus/*
+!innovus/.gitkeep
 
 # Waveforms
 *.vcd
