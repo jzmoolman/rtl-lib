@@ -1,5 +1,28 @@
-/.DS_Store
 /fv
-/genus*
 /.rs*
+
+# Cadence
+genus.log*
+genus.cmd*
+innovus.log*
+innovus.cmd*
+innovus_temp_*/
+
+# Generated results
+reports/
+netlist/
+innovus/
+timingReports/
+
+# Waveforms
+*.vcd
+*.fst
+*.fsdb
+*.shm
+
+# Temporary/editor files
+*.jou
+*.log
+*.tmp
+.DS_Store
 
