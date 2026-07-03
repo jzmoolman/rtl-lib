@@ -21,6 +21,10 @@ innovus/*
 *.fsdb
 *.shm
 
+# Verilator
+/obj_dir
+
+
 # Temporary/editor files
 *.jou
 *.log
