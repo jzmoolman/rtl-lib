@@ -1,0 +1,1 @@
+parameter-name-style=localparam_style_regex:[A-Z][A-Z0-9]*(_[A-Z0-9]+)*;parameter_style_regex:[A-Z][A-Z0-9]*(_[A-Z0-9]+)*
