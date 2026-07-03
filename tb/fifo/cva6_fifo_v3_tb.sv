@@ -3,7 +3,7 @@ module cva6_fifo_v3_tb ();
     logic rst_ni;
     logic [31:0] cycle_ctr;
 
-    localparam int CLOCKPERIOD = 10;
+    localparam int CLOCK_PERIOD = 10;
     localparam int DATA_WIDTH = 32;
     localparam int DEPTH = 8;
     localparam type dtype = logic [DATA_WIDTH-1:0];
@@ -53,9 +53,6 @@ module cva6_fifo_v3_tb ();
         .data_o (data_o),
         .pop_i  (pop_i)
     );
-
-
-
 
     // ---- Clocking block ----
     clocking cb @(posedge clk_i);
