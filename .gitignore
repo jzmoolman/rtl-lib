@@ -2,9 +2,7 @@
 /.rs*
 
 # Cadence
-genus.log*
 genus.cmd*
-innovus.log*
 innovus.cmd*
 innovus_temp_*/
 
@@ -22,12 +20,20 @@ innovus/*
 *.shm
 
 # Verilator
-/obj_dir
+obj_dir/
 
+# Xcelium / Simvision
+xcelium.d/
+waves.shm/
+xrun.*
+.simvision/
+.bpad/
+bpad*.err
+simvision*.diag
 
 # Temporary/editor files
-*.jou
 *.log
+*.jou
 *.tmp
 .DS_Store
 
