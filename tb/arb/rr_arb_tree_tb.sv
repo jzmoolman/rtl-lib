@@ -1,4 +1,4 @@
-module rr_arb_tree_tb ();
+module rr_arb_tree_tb();
 
     localparam int CLOCK_PERIOD = 10;
     localparam int NumIn        = 4;
