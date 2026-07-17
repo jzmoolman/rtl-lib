@@ -6,8 +6,10 @@ module xbar #(
         parameter int NumOut = 2,
         parameter int DataWidth = 32,
        /// Dependent parameter, do **not** overwrite.
-        parameter int DestWidth = (NumOut > 1) ? $clog2(NumOut) : 1
+        parameter int DestWidth = (NumOut > 1) ? $clog2(NumOut) : 1,
+        parameter int unsigned IdxWidth = (NumIn > 1) ? $clog2(NumIn) : 1
     ) (
+
         input logic clk_i,
         input logic rst_ni,
 
@@ -24,42 +26,29 @@ module xbar #(
     );
 
     logic [NumOut-1:0][NumIn-1:0] req;
-    logic [NumOut-1:0][NumIn-1:0] gnt;
+    logic [NumOut-1:0][IdxWidth-1:0] gnt_idx;
 
-    generate
-        for (genvar o = 0; o < NumOut; o++) begin : gen_output
-
-            for (genvar i = 0; i < NumIn; i++) begin : gen_req
-                assign req[o][i] =
-                    in_valid_i[i] && (in_dest_i[i] == DestWidth'(o));
-            end
-
-            rr_arb_tree #(
-                .NumIn(NumIn),
-                .DataWidth(DataWidth),
-                .AxiVldRdy(1'b1),
-                .LockIn(1'b1)
-                ) arb_i (
-                    .clk_i(clk_i),
-                    .rst_ni(rst_ni),
-                    .flush_i(1'b0),
-                    .rr_i('0),
-                    .req_i(req[o]),
-                    .gnt_o(gnt[o]),
-                    .data_i(in_data_i),
-                    .req_o(out_valid_o[o]),
-                    .gnt_i(out_ready_i[o]),
-                    .data_o(out_data_o[o]),
-                    .idx_o()
-                );
-        end
-    endgenerate
 
     always_comb begin
-        in_ready_o = '0;
         for (int o = 0; o < NumOut; o++) begin
-            in_ready_o |= gnt[o];
+            for (int i = 0; i < NumIn; i++) begin
+                req[o][i] = in_valid_i[i] && (in_dest_i[i] == DestWidth'(o));
+            end
+            out_data_o[o] = in_data_i[gnt_idx[o]];
         end
     end
+
+    switch_allocator #(
+        .NumIn(NumIn),
+        .NumOut(NumOut)
+        ) i_switch_allocator (
+            .clk_i  (clk_i),
+            .rst_ni (rst_ni),
+            .req_i  (req),
+            .gnt_o  (in_ready_o),
+            .out_valid_o (out_valid_o),
+            .out_ready_i (out_ready_i),
+            .idx_o  (gnt_idx)
+    );
 
 endmodule

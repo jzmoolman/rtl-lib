@@ -1,0 +1,38 @@
+# tb
+
+Testbenches for `rtl/`. Each block gets its own directory with a `filelist.f`
+(relative `-F` include of the corresponding `rtl/<block>/filelist.f`, plus
+its own `_tb.sv`) so it can be built and run standalone.
+
+| Directory   | Testbench                | Covers                                                        |
+|-------------|---------------------------|----------------------------------------------------------------|
+| `tb/arb`    | `rr_arb_tree_tb.sv`       | Round-robin arbiter                                             |
+| `tb/fifo`   | `cva6_fifo_v3_tb.sv`      | CVA6 FIFO queue                                                  |
+| `tb/xbar`   | `xbar_tb.sv`              | Crossbar: single route, parallel disjoint outputs, contention, back-pressure lock-in |
+| `tb/router` | `route_compute_tb.sv`     | XY dimension-order route compute: local/east/west/north/south, per-lane independence |
+
+## Running with Verilator
+
+From inside the testbench's own directory:
+
+```sh
+cd tb/<block>
+../../scripts/verilator/sim.sh filelist.f <top_module_name>
+```
+
+e.g. `cd tb/router && ../../scripts/verilator/sim.sh filelist.f route_compute_tb`.
+
+This builds with `--binary --trace`, runs the simulation, and writes
+`waves.vcd`. Tests are self-checking (`$fatal` on the first mismatch,
+`$display "All tests PASSED"` on success) — check the exit rather than
+eyeballing waveforms unless something actually fails.
+
+Lint-only (no run) is `scripts/verilator/lint.sh filelist.f <top_module>`.
+`route_compute.sv`/`route_compute_tb.sv` (and other blocks) should also be
+clean under `verible-verilog-lint --rules_config=.rules.verible_lint` before
+Verilator — Verible catches style/naming issues Verilator won't, and
+Verilator's `--Wall` catches width/elaboration issues Verible won't (it
+doesn't elaborate). Run both.
+
+Xcelium (`filelist_xrun.f`) is also available for `arb` and `fifo` — see
+`rtl/xbar/README.md`/`rtl/router/README.md` for block-level design notes.
