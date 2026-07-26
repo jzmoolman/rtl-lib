@@ -1,8 +1,12 @@
 # tb
 
-Testbenches for `rtl/`. Each block gets its own directory with a `filelist.f`
+Testbenches for `rtl/`. Each block gets its own directory with a filelist
 (relative `-F` include of the corresponding `rtl/<block>/filelist.f`, plus
-its own `_tb.sv`) so it can be built and run standalone.
+its own `_tb.sv`) so it can be built and run standalone. Directories with a
+single testbench use a bare `filelist.f`; directories with more than one
+target (e.g. `tb/router`, which covers both `route_compute` and `flit_ctrl`)
+name each filelist after its testbench instead (`route_compute_tb.f`,
+`flit_ctrl_tb.f`), since Verilator needs an unambiguous top module per run.
 
 | Directory   | Testbench                | Covers                                                        |
 |-------------|---------------------------|----------------------------------------------------------------|
@@ -10,6 +14,7 @@ its own `_tb.sv`) so it can be built and run standalone.
 | `tb/fifo`   | `cva6_fifo_v3_tb.sv`      | CVA6 FIFO queue                                                  |
 | `tb/xbar`   | `xbar_tb.sv`              | Crossbar: single route, parallel disjoint outputs, contention, back-pressure lock-in |
 | `tb/router` | `route_compute_tb.sv`     | XY dimension-order route compute: local/east/west/north/south, per-lane independence |
+| `tb/router` | `flit_ctrl_tb.sv`         | Per-input wormhole flit control: HEAD latch, BODY/TAIL hold, release, bubble handling |
 
 ## Running with Verilator
 
@@ -17,10 +22,12 @@ From inside the testbench's own directory:
 
 ```sh
 cd tb/<block>
-../../scripts/verilator/sim.sh filelist.f <top_module_name>
+../../scripts/verilator/sim.sh <filelist> <top_module_name>
 ```
 
-e.g. `cd tb/router && ../../scripts/verilator/sim.sh filelist.f route_compute_tb`.
+e.g. `cd tb/xbar && ../../scripts/verilator/sim.sh filelist.f xbar_tb`, or for
+a directory with multiple targets: `cd tb/router && ../../scripts/verilator/sim.sh route_compute_tb.f route_compute_tb`
+and `../../scripts/verilator/sim.sh flit_ctrl_tb.f flit_ctrl_tb`.
 
 This builds with `--binary --trace`, runs the simulation, and writes
 `waves.vcd`. Tests are self-checking (`$fatal` on the first mismatch,
