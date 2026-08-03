@@ -34,7 +34,6 @@ module xbar #(
             for (int i = 0; i < NumIn; i++) begin
                 req[o][i] = in_valid_i[i] && (in_dest_i[i] == DestWidth'(o));
             end
-            out_data_o[o] = in_data_i[gnt_idx[o]];
         end
     end
 
@@ -49,6 +48,16 @@ module xbar #(
             .out_valid_o (out_valid_o),
             .out_ready_i (out_ready_i),
             .idx_o  (gnt_idx)
+    );
+
+    switch_traversal #(
+        .NumIn     (NumIn),
+        .NumOut    (NumOut),
+        .DataWidth (DataWidth)
+        ) i_switch_traversal (
+            .in_data_i  (in_data_i),
+            .idx_i      (gnt_idx),
+            .out_data_o (out_data_o)
     );
 
 endmodule
