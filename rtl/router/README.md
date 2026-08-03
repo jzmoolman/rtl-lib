@@ -35,3 +35,24 @@ guardrail.
 Mesh-only for now (XY routing deadlocks on torus wraparound links without
 virtual channels / a dateline mechanism) — torus support is deliberately
 deferred.
+
+## output_lock.sv
+
+Per-output ownership lock, sitting between `flit_ctrl` and `switch_allocator`.
+Without it, `switch_allocator`'s round-robin would re-arbitrate fairly every
+cycle, so two packets contending for the same output could get flit-interleaved
+mid-packet — there's no VC tag on the wire to disambiguate them, which breaks
+wormhole framing. This is what VC allocation degenerates into with a single
+VC: not "nothing," a 1-bit FREE/OWNED register.
+
+A `HEAD` winning arbitration (`xfer_i` asserted while `type_i[idx_i] == HEAD`)
+claims ownership; only that same owner's own `TAIL` grant
+(`idx_i == owner_idx_q && type_i[owner_idx_q] == TAIL`) releases it. While
+OWNED, `masked_req_o` gates out every non-owner's request so
+`switch_allocator` can't grant them.
+
+`HEAD_TAIL` (single-flit packets) intentionally does **not** acquire the
+lock — the acquire condition only matches plain `HEAD`. A single-flit packet
+completes in the same cycle it starts, so there's nothing left to protect
+afterward; not acquiring is equivalent to acquiring and immediately
+releasing. Covered by `test_head_tail_no_lock` in `output_lock_tb.sv`.
